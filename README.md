@@ -6,6 +6,11 @@ PropSight is a Retrieval-Augmented Generation (RAG) real estate market assistant
 
 Users can ask natural language questions (e.g. *What is the trend in Toronto condos?*), and PropSight retrieves relevant context from a vector database before generating grounded answers with source attribution.
 
+![unknown](assets/unknown.png)
+
+![know](assets/know.png)
+
+
 ---
 
 ## Highlights (Resume-ready)
@@ -212,7 +217,3 @@ Source: article1
 - Support region-specific analytics dashboards
 
 ---
-
-## Why This Project
-
-This project explores how RAG systems can be applied to domain-specific market intelligence using vector search + LLM reasoning, while keeping infrastructure lightweight enough for an MVP.
