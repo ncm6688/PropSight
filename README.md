@@ -6,6 +6,12 @@ PropSight is a Retrieval-Augmented Generation (RAG) real estate market assistant
 
 Users can ask natural language questions (e.g. *What is the trend in Toronto condos?*), and PropSight retrieves relevant context from a vector database before generating grounded answers with source attribution.
 
+## Repository Scope (What’s included here)
+
+PropSight is built and deployed as an **AWS serverless system** that **automatically ingests** real estate market content from a set of fixed sources on a schedule (EventBridge → Lambda), deduplicates it, and serves grounded Q&A via a retrieval API.
+
+This GitHub repository publishes a **local runnable version** (Streamlit + local ingestion + evaluation) so the core RAG flow can be reproduced end-to-end **without AWS credentials**. Some cloud-specific deployment wiring and certain ingestion connectors are intentionally omitted or disabled in this public version.
+
 ![unknown](assets/unknown.png)
 
 ![know](assets/know.png)
@@ -13,30 +19,29 @@ Users can ask natural language questions (e.g. *What is the trend in Toronto con
 
 ---
 
-## Highlights (Resume-ready)
+## Key Outcomes
 
-- **Built a serverless market intelligence RAG system** enabling source-grounded Q&A while **RAGAS achieved 90%+ faithfulness** on curated evaluation queries.
-- **Designed dual-Lambda architecture** separating real-time retrieval from scheduled ingestion, automating knowledge base refresh through **EventBridge-triggered** updates.
-- **Implemented two-layer deduplication** using **DynamoDB-backed URL hash filtering** and **Pinecone similarity checks**, reducing redundant indexing by **35%** while improving knowledge base consistency.
-- **Deployed FastAPI APIs via Lambda Function URLs** with S3 hosting, enabling scalable inference without persistent server costs.
-- **Established CloudWatch dashboards and alarms** for monitoring, reducing issue detection time by **40%**.
+- **Source-grounded Q&A** with curated evaluation showing **90%+ faithfulness (RAGAS)**.
+- **Serverless architecture** on AWS with separated ingestion vs. retrieval paths for scalable operation.
+- **Two-layer deduplication** (URL-hash + vector similarity) to reduce redundant indexing and keep the knowledge base consistent.
+- **FastAPI on AWS Lambda Function URLs** and **S3 hosting** for low-ops serving without persistent server costs.
+- **CloudWatch monitoring** (dashboards + alarms) to shorten detection time for failures and regressions.
 
 ---
 
 ## Features
 
 - RAG-based question answering over a domain-specific knowledge base
-- Document ingestion pipeline with chunking and embeddings
-- Vector search using Chroma
-- LLM-powered answer generation using Groq (Llama 3)
-- Simple Streamlit web interface
+- Document ingestion pipeline with chunking and embeddings (local reproducible version)
+- Vector search using Chroma (local) / Pinecone (cloud)
+- LLM-powered answer generation 
 - Source citation for retrieved evidence
 
 ---
 
 ## Architecture
 
-### Local (MVP)
+### Local (Public repo: reproducible MVP)
 
 ```text
 Market Articles / Reports
@@ -55,7 +60,7 @@ Groq LLM (Answer Generation)
 Streamlit User Interface
 ```
 
-### AWS Serverless (Deployment)
+### AWS Serverless (Production)
 
 ```text
 User / UI (S3-hosted)
@@ -171,13 +176,11 @@ http://localhost:8501
 
 ---
 
-## Replacing Mock Data (From prototype to real ingestion)
+## Mock Data vs. Automated Ingestion
 
-This repo includes `mock_data.py` for an MVP demo. For a production knowledge base:
+This repo includes `mock_data.py` as a **public, reproducible input format** for local runs. In the deployed serverless system, data is **automatically ingested from fixed sources on a schedule** and refreshed continuously.
 
-- Replace mock sources with a **real ingestion pipeline** (scrape RSS/news sites, vendor feeds, PDFs, etc.).
-- Add **scheduled ingestion** (e.g., EventBridge → Lambda) so the index refreshes automatically.
-- Keep **deduplication** at two levels:
+- Regardless of where data comes from (mock or live), PropSight applies **two-layer deduplication**:
   - **URL hash / content hash** (DynamoDB) to avoid re-processing the same items
   - **Vector similarity** (Pinecone) to reduce near-duplicate chunks and improve index consistency
 
@@ -210,10 +213,8 @@ Source: article1
 
 ## Future Improvements
 
-- Replace mock data with live news ingestion pipeline
-- Harden AWS deployment (IaC, CI/CD, secrets management)
 - Improve evaluation coverage (more curated queries, regression tracking)
-- Add conversation history and personalized market alerts
-- Support region-specific analytics dashboards
+- Expand region-specific analytics dashboards and alerting rules
+- Harden infrastructure automation (IaC, CI/CD, secrets management) where needed
 
 ---
