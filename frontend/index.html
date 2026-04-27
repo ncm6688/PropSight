@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>PropSight</title>
+</head>
+<body>
+  <h1>🏠 PropSight</h1>
+  <p>Real Estate Market RAG Assistant</p>
+
+  <input id="question" style="width: 420px;" placeholder="Ask about Toronto condo market..." />
+  <button onclick="ask()">Ask</button>
+
+  <h3>Answer</h3>
+  <div id="answer"></div>
+
+  <h3>Sources</h3>
+  <ul id="sources"></ul>
+
+  <script>
+    const API_URL = "YOUR_LAMBDA_FUNCTION_URL/query";
+
+    async function ask() {
+      const question = document.getElementById("question").value;
+      const answerDiv = document.getElementById("answer");
+      const sourcesList = document.getElementById("sources");
+
+      answerDiv.innerText = "Loading...";
+      sourcesList.innerHTML = "";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ question })
+        });
+
+        const data = await res.json();
+
+        answerDiv.innerText = data.answer || data.error || "No answer returned.";
+
+        if (data.sources) {
+          data.sources.forEach(src => {
+            const li = document.createElement("li");
+            li.innerText = src;
+            sourcesList.appendChild(li);
+          });
+        }
+      } catch (err) {
+        answerDiv.innerText = "Request failed: " + err.message;
+      }
+    }
+  </script>
+</body>
+</html>

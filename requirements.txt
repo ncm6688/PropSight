@@ -1,0 +1,12 @@
+fastapi
+mangum
+python-dotenv
+langchain-groq
+langchain-pinecone
+langchain-huggingface
+langchain-core
+pinecone
+sentence-transformers
+ragas
+datasets
+pandas
